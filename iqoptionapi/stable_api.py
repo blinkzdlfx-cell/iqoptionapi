@@ -1981,10 +1981,10 @@ class IQ_Option:
                 for key in ["blitz", "turbo", "binary"]:
                     if key in all_profit[active]:
                         return int(all_profit[active][key] * 100)
-                # Se não houver turbo/binary, pega o primeiro disponível
+                # If neither turbo nor binary is available, use the first available asset.
                 for v in all_profit[active].values():
                     return int(v * 100)
         except Exception as e:
-            logging.warning(f"Não foi possível obter payout para {active}: {e}")
-        return 85  # valor padrão se não conseguir
+            logging.warning(f"Could not retrieve payout for {active}: {e}")
+        return 85  # default value if retrieval fails
 
