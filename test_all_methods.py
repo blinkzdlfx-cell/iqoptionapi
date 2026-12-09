@@ -167,9 +167,9 @@ def main():
         sys.exit(1)
 
     record("2. Account & Balance", "get_balance_id()", 5.0, lambda: api.get_balance_id(), lambda v: (v is not None, f"balance_id={v}"))
-    record("2. Account & Balance", "get_balances()", 10.0, lambda: api.get_balances(), lambda v: (isinstance(v, dict) and "msg" in v, f"qtd_contas={len(v.get('msg', []))}"))
-    record("2. Account & Balance", "get_balance()", 10.0, lambda: api.get_balance(), lambda v: (isinstance(v, (int, float)), f"saldo={v}"))
-    record("2. Account & Balance", "get_currency()", 10.0, lambda: api.get_currency(), lambda v: (bool(v), f"moeda={v}"))
+    record("2. Account & Balance", "get_balances()", 10.0, lambda: api.get_balances(), lambda v: (isinstance(v, dict) and "msg" in v, f"account_count={len(v.get('msg', []))}"))
+    record("2. Account & Balance", "get_balance()", 10.0, lambda: api.get_balance(), lambda v: (isinstance(v, (int, float)), f"balance={v}"))
+    record("2. Account & Balance", "get_currency()", 10.0, lambda: api.get_currency(), lambda v: (bool(v), f"currency={v}"))
     record("2. Account & Balance", "get_profile_ansyc()", 10.0, lambda: api.get_profile_ansyc(), lambda v: (isinstance(v, dict), f"user_id={v.get('user_id')}"))
     record("2. Account & Balance", "reset_practice_balance()", 10.0, lambda: api.reset_practice_balance(), lambda v: (v is not None, f"resp={v}"))
 
@@ -261,7 +261,7 @@ def main():
     for mod in ("turbo", "binary", "blitz", "digital", "forex", "crypto", "cfd"):
         mod_dict = open_map.get(mod, {})
         open_list = [k for k, v in mod_dict.items() if v.get("open") is True]
-        print(f"  • {mod.upper():<8}: {len(open_list):>4} open out of {len(mod_dict):>4} assets | Exemplos: {open_list[:6]}")
+        print(f"  • {mod.upper():<8}: {len(open_list):>4} open out of {len(mod_dict):>4} assets | Examples: {open_list[:6]}")
     print("-" * 80)
 
     # Testar order em múltiplas currencies abertas (Forex/Crypto OTC) em Turbo, Blitz e Digital
