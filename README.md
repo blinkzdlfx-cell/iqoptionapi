@@ -1,185 +1,154 @@
-# README - Documentação da API IQ Option
+# IQ Option API — Python Library
 
+This repository contains a third-party Python client for communicating with IQ Option services. It exposes account, market-data, candle-streaming, instrument, and trading-related methods.
 
-<p align="center">
-  <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUTW6k88_IRCwenPq8FiDJipg8ILuiqRveNg&s" alt="Logo IQ Option API" width="200">
-</p>
+> **Important:** This is an unofficial client. It relies on IQ Option's private HTTP and WebSocket interfaces, which may change without notice. It is not an official IQ Option API and its availability or compatibility is not guaranteed.
 
-Este arquivo contém a documentação dos métodos disponíveis na classe `IQ Option` e exemplos de como utilizá-los.
+## What this library provides
 
-## Classe Principal
-A classe principal para interagir com a API da IQ Option é a `IQ Option`.
+- Authentication and session management, including SMS-based two-factor authentication.
+- Account information and balance-mode operations.
+- Available instruments, assets, market schedules, and payout information.
+- Historical candlestick retrieval and real-time candle streams.
+- Trader sentiment and technical-indicator data.
+- Position, order, and trading-history methods.
+- Binary, digital, and other order-related methods exposed by the underlying client.
 
----
+## Installation
 
-## Inicialização
-Para começar, inicialize a classe `IQ_Option` com seu e-mail e senha:
+Clone the repository and install its dependencies:
+
+```bash
+git clone https://github.com/blinkzdlfx-cell/iqoptionapi.git
+cd iqoptionapi
+python -m pip install -r requirements.txt
+```
+
+If a `requirements.txt` file is not present in your checkout, install the dependencies declared in `setup.py`.
+
+## Configuration
+
+Copy `.env.example` to `.env` and add your IQ Option credentials:
+
+```dotenv
+IQ_EMAIL=your_email@example.com
+IQ_PASSWORD=your_password
+```
+
+Keep `.env` private. Never commit credentials, session cookies, or authentication tokens.
+
+## Basic connection example
 
 ```python
 from iqoptionapi.stable_api import IQ_Option
 
-email = "seu_email@example.com"
-senha = "sua_senha"
-api = IQ_Option(email, senha)
-```
+email = "your_email@example.com"
+password = "your_password"
 
----
+client = IQ_Option(email, password)
+connected, reason = client.connect()
 
-## Métodos Disponíveis
-
-### 1. Conexão, Cadastro e Sessão
-- **`register(country_id=30, first_name="", last_name="")`**  
-  Cadastra uma nova conta diretamente na corretora via API (`/api/v3/register`). Retorna `(True, dados)` ou `(False, erro)`.
-
-- **`connect(sms_code=None)`**  
-  Conecta à API. Retorna `(True, None)` em caso de sucesso ou `(False, mensagem)` em caso de falha.
-
-- **`connect_2fa(sms_code)`**  
-  Conecta utilizando autenticação de dois fatores (2FA).
-
-- **`check_connect()`**  
-  Verifica se a conexão está ativa. Retorna `True` ou `False`.
-
-- **`set_session(header, cookie)`**  
-  Define cabeçalhos e cookies para a sessão.
-
-#### Exemplo:
-```python
-status, message = api.connect()
-if status:
-    print("Conectado com sucesso!")
+if connected:
+    print("Connected.")
 else:
-    print(f"Erro na conexão: {message}")
+    print(f"Connection failed: {reason}")
 ```
 
----
+## Market-data example: historical candles
 
-### 2. Informações da Conta
-- **`get_balance()`**  
-  Retorna o saldo da conta ativa.
+The client exposes historical candle retrieval. This example reads data only; it does not place an order.
 
-- **`get_balance_mode()`**  
-  Retorna o tipo de conta ativa (`REAL`, `PRACTICE`, `TOURNAMENT`).
-
-- **`get_currency()`**  
-  Retorna a moeda da conta ativa.
-
-- **`change_balance(Balance_MODE)`**  
-  Altera o tipo de conta ativa (`REAL`, `PRACTICE`, `TOURNAMENT`).
-
-- **`reset_practice_balance()`**  
-  Reseta o saldo da conta prática.
-
-#### Exemplo:
 ```python
-api.change_balance("PRACTICE")
-print("Saldo:", api.get_balance())
-print("Tipo de conta:", api.get_balance_mode())
-```
+import time
+from iqoptionapi.stable_api import IQ_Option
 
----
+client = IQ_Option("your_email@example.com", "your_password")
+connected, reason = client.connect()
 
-### 3. Ativos e Instrumentos
-- **`update_ACTIVES_OPCODE()`**  
-  Atualiza os códigos dos ativos disponíveis.
+if not connected:
+    raise RuntimeError(f"Connection failed: {reason}")
 
-- **`get_all_ACTIVES_OPCODE()`**  
-  Retorna todos os ativos disponíveis.
+candles = client.get_candles("EURUSD", 60, 100, time.time())
 
-- **`get_instruments(type)`**  
-  Retorna instrumentos disponíveis para um tipo específico (`crypto`, `forex`, `cfd`).
-
-- **`get_name_by_activeId(activeId)`**  
-  Retorna o nome do ativo pelo ID.
-
-#### Exemplo:
-```python
-api.update_ACTIVES_OPCODE()
-ativos = api.get_all_ACTIVES_OPCODE()
-print("Ativos disponíveis:", ativos)
-```
-
----
-
-### 4. Operações Binárias
-- **`buy(price, ACTIVES, ACTION, expirations)`**  
-  Executa uma operação binária.
-  - `price`: Valor da operação.
-  - `ACTIVES`: Nome do ativo.
-  - `ACTION`: Direção (`"call"` ou `"put"`).
-  - `expirations`: Tempo de expiração em minutos.
-
-- **`check_win_v4(order_id)`**  
-  Verifica o resultado de uma operação binária.
-
-#### Exemplo:
-```python
-status, order_id = api.buy(1, "EURUSD", "call", 1)
-if status:
-    print("Ordem executada com sucesso!")
-    result = api.check_win_v4(order_id)
-    print("Resultado:", result)
-```
-
----
-
-### 5. Operações Digitais
-- **`buy_digital_spot(active, amount, action, duration)`**  
-  Executa uma operação digital.
-  - `active`: Nome do ativo.
-  - `amount`: Valor da operação.
-  - `action`: Direção (`"call"` ou `"put"`).
-  - `duration`: Duração em minutos.
-
-- **`check_win_digital_v2(order_id)`**  
-  Verifica o resultado de uma operação digital.
-
-#### Exemplo:
-```python
-status, order_id = api.buy_digital_spot("EURUSD", 1, "call", 1)
-if status:
-    print("Ordem digital executada com sucesso!")
-    result = api.check_win_digital_v2(order_id)
-    print("Resultado:", result)
-```
-
----
-
-### 6. Histórico e Velas
-- **`get_candles(ACTIVES, interval, count, endtime)`**  
-  Retorna o histórico de candles.
-  - `ACTIVES`: Nome do ativo.
-  - `interval`: Intervalo em segundos (ex.: `60` para 1 minuto).
-  - `count`: Número de candles.
-  - `endtime`: Timestamp final.
-
-- **`start_candles_stream(ACTIVE, size, maxdict)`**  
-  Inicia o stream de candles em tempo real.
-
-- **`stop_candles_stream(ACTIVE, size)`**  
-  Para o stream de candles.
-
-#### Exemplo:
-```python
-candles = api.get_candles("EURUSD", 60, 10, int(time.time()))
 for candle in candles:
     print(candle)
 ```
 
----
+## Main API areas
 
-### 7. Outros Métodos
-- **`get_digital_payout(active, seconds=0)`**  
-  Retorna o payout digital para um ativo.
+### 1. Connection and session
 
-- **`get_position_history(instrument_type)`**  
-  Retorna o histórico de posições.
+- `register(country_id=30, first_name="", last_name="")`: Attempts account registration through the exposed registration endpoint.
+- `connect(sms_code=None)`: Connects and returns a success flag and a reason or error value.
+- `connect_2fa(sms_code)`: Continues authentication using an SMS verification code.
+- `check_connect()`: Checks the client's WebSocket connection state.
+- `set_session(header, cookie)`: Sets custom HTTP headers and cookies.
 
-- **`logout()`**  
-  Encerra a sessão.
+### 2. Account information
 
----
+- `get_balance()`: Reads the active account balance.
+- `get_balance_mode()`: Reads the active account type, such as `REAL`, `PRACTICE`, or `TOURNAMENT`.
+- `get_currency()`: Reads the account currency.
+- `change_balance(Balance_MODE)`: Changes the active account type.
+- `reset_practice_balance()`: Requests a practice-balance reset.
 
-## Notas
-- Certifique-se de que a conexão está ativa antes de executar qualquer operação.
-- Use `try-except` para capturar erros e garantir que o programa não seja interrompido inesperadamente.
+### 3. Assets and instruments
+
+- `update_ACTIVES_OPCODE()`: Refreshes the asset-code mapping.
+- `get_all_ACTIVES_OPCODE()`: Returns the known asset-code mapping.
+- `get_instruments(type)`: Retrieves instruments for a supported category such as `crypto`, `forex`, or `cfd`.
+- `get_name_by_activeId(activeId)`: Looks up an asset name by its ID.
+- `get_all_open_time()`: Retrieves market availability information.
+
+### 4. Historical and real-time market data
+
+- `get_candles(ACTIVES, interval, count, endtime)`: Retrieves historical candles.
+  - `ACTIVES`: Asset symbol.
+  - `interval`: Candle duration in seconds (for example, `60` for one minute).
+  - `count`: Number of candles requested.
+  - `endtime`: End timestamp for the requested history.
+- `start_candles_stream(ACTIVE, size, maxdict)`: Starts a real-time candle stream.
+- `stop_candles_stream(ACTIVE, size)`: Stops a candle stream.
+- `get_realtime_candles(ACTIVE, size)`: Reads candles currently held by the stream.
+
+### 5. Sentiment and indicators
+
+- `start_mood_stream(active)` / `stop_mood_stream(active)`: Subscribe to or stop trader-sentiment updates.
+- `get_traders_mood(active)`: Reads the available sentiment value.
+- `get_technical_indicators(active)`: Retrieves technical-indicator data exposed by the service.
+
+### 6. Trading and position methods
+
+The library also exposes order placement, order cancellation, position closing, payout, and trade-history methods. Examples include `buy`, `buy_digital_spot`, `buy_blitz`, `sell_option`, `check_win_v4`, and `get_position_history`.
+
+These methods can place or manage trades. **Do not call them in a signal-only application.** A signal bot should consume market data and publish analysis; it should not submit orders.
+
+## Signal-bot use case
+
+For a signal-only system, the useful parts of this library are primarily:
+
+1. Connecting to the data service.
+2. Retrieving historical candles.
+3. Subscribing to real-time candle updates.
+4. Reading instrument availability and market schedules.
+5. Passing normalized OHLCV data to a separate analysis and signal-generation module.
+
+Keep signal generation separate from the IQ Option client. The signal module should produce a structured result such as asset, timeframe, direction, setup, entry reference, invalidation level, timestamp, and explanation. Sending a signal to Telegram or another channel should be a separate delivery component.
+
+A signal is not a guarantee of future price movement. Validate strategies with historical data and forward testing before relying on them.
+
+## Test script warning
+
+`test_all_methods.py` is an API audit script, not a signal-bot example. It exercises account and trading methods and contains order-placement tests. It is designed to stop if the active account is not in `PRACTICE`, but it can still submit practice orders. Do not run it as part of a signal-only workflow.
+
+## Security and compatibility notes
+
+- This project is unofficial and depends on undocumented service interfaces.
+- Protect credentials, cookies, and session tokens.
+- Review the HTTP certificate-verification behavior before using the client in a sensitive environment.
+- Some methods in the current implementation use polling loops and may wait indefinitely if a response never arrives.
+- Verify compatibility against the current IQ Option service before building production workflows.
+
+## License and attribution
+
+This repository is distributed under the GNU General Public License v2.0. Preserve the original copyright and license notices when modifying or redistributing the code. See [LICENSE](LICENSE).
