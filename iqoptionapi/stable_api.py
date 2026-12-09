@@ -156,8 +156,8 @@ class IQ_Option:
         return self.connect(sms_code=sms_code)
 
     def register(self, country_id=30, first_name="", last_name=""):
-        """Cadastra uma nova conta na corretora via endpoint oficial /api/v3/register.
-        Retorna (True, dict_resposta) em caso de sucesso ou (False, mensagem_erro).
+        """Register a new broker account through the official /api/v3/register endpoint.
+        Returns (True, response_data) on success or (False, error_message).
         """
         from iqoptionapi.http.register import Register
         reg = Register(self.api)
@@ -1971,7 +1971,7 @@ class IQ_Option:
 
     def get_blitz_payout(self, active):
         """
-        Retorna o payout (profit) atual do ativo para blitz.
+        Returns the current payout (profit) for the asset in Blitz.
         """
         try:
             all_profit = self.get_all_profit()
